@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub 從 0 開始｜Hand Tracking Tree</title>
+<meta name="description" content="不用裝 git，用 GitHub 網頁把作品變成公開網址">
+<style>
+:root{--navy:#17265F;--blue:#2457C5;--body:#2E3A59;--gray:#6B7690;--line:#C9D6EA;--ice:#F3F7FD}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;color:var(--body);font:16px/1.75 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:#fff linear-gradient(180deg,#fff 0,#F1F6FD 1400px,#EAF2FC 100%) no-repeat}
+.lights{height:58px;background:url(assets/lights.png) repeat-x left top/auto 58px}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+header{padding:18px 0 8px;position:relative}
+header .logo{width:260px;max-width:70%;display:block}
+.kicker{margin:26px 0 4px;color:var(--blue);font-weight:700;letter-spacing:.12em;font-size:14px}
+h1{margin:0;color:var(--navy);font-size:44px;line-height:1.15;letter-spacing:-.01em}
+h1 small{display:block;font-size:28px;margin-top:8px;letter-spacing:0}
+.meta{margin:18px 0 0;color:var(--gray);font-size:15px}
+.meta b{color:var(--blue);font-weight:700;margin-right:18px}
+.snow{position:absolute;right:6px;top:34px;width:44px;opacity:.6}
+.handoff{margin:22px 0 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px;color:var(--gray)}
+.handoff code{font:600 16px/1.4 Consolas,Menlo,monospace;color:var(--navy);background:none;padding:0;white-space:nowrap}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:28px}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--body);font-size:14px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+nav a b{color:var(--c);margin-right:4px}
+nav a.on{background:var(--navy);color:#fff}nav a.on b{color:#fff}
+.rules{padding:34px 0 10px}
+h2{margin:0;color:var(--navy);font-size:28px;line-height:1.3}
+h3{margin:0 0 8px;font-size:13px;letter-spacing:.1em;color:var(--blue)}
+h3.ok{color:#188038}
+.rules ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:r}
+.rules ol li{counter-increment:r;padding:10px 0 10px 46px;position:relative;border-bottom:1px solid #E1E8F2}
+.rules ol li::before{content:counter(r);position:absolute;left:4px;top:2px;font-size:30px;font-weight:700;color:var(--c)}
+.rules ol li b{color:var(--navy);font-size:18px;display:block}
+.rules ol li span{color:var(--gray);font-size:15px}
+.ask{margin-top:26px}
+.stage{padding:44px 0 30px;border-top:1px solid var(--line)}
+.label{margin:0;color:var(--c);font-weight:700;letter-spacing:.08em;font-size:14px}
+.goal{margin:4px 0 18px;font-size:18px;color:var(--navy)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
+ul.pts,ul.chk{margin:0;padding:0;list-style:none}
+ul.pts li{position:relative;padding:3px 0 3px 20px}
+ul.pts li::before{content:"";position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--d)}
+ul.chk li{padding:3px 0}
+ul.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.chk input{appearance:none;flex:none;width:18px;height:18px;margin:5px 0 0;border:1.5px solid #188038;border-radius:3px;background:#fff;display:grid;place-content:center;cursor:pointer}
+ul.chk input:checked{background:#188038}
+ul.chk input:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+ul.chk input:checked+span{color:var(--gray);text-decoration:line-through}
+.tip{margin:18px 0 0;padding-left:14px;border-left:3px solid var(--c);color:var(--body);font-size:15px}
+code{font-family:Consolas,Menlo,monospace;font-size:.92em;background:var(--ice);padding:1px 5px;border-radius:3px}
+.prompt{margin-top:20px;position:relative}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:0 0 8px}
+.bar span{font-size:13px;color:var(--gray);letter-spacing:.06em}
+button{font:inherit;cursor:pointer}
+.copy{border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:14px;font-weight:700;padding:5px 14px;border-radius:99px}
+.copy:hover{background:var(--navy);color:#fff}
+.copy.done{background:#188038;border-color:#188038;color:#fff}
+pre{margin:0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;font:14px/1.7 Consolas,Menlo,"PingFang TC","Microsoft JhengHei",monospace;color:var(--body);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:hidden;position:relative}
+.prompt.open pre{max-height:none}
+.prompt:not(.open)::after{content:"";position:absolute;left:1px;right:1px;bottom:41px;height:70px;background:linear-gradient(rgba(255,255,255,0),#fff);border-radius:0 0 6px 6px;pointer-events:none}
+.more{display:block;margin:8px 0 0;border:0;background:none;color:var(--blue);font-size:14px;padding:4px 0}
+.fill{margin:20px 0 0;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.fill label{display:flex;flex-direction:column;font-size:13px;color:var(--gray);gap:4px}
+.fill input{font:16px Consolas,Menlo,monospace;color:var(--navy);border:0;border-bottom:1.5px solid var(--navy);background:transparent;padding:4px 2px;width:220px;outline:none}
+.fill input:focus{border-color:var(--blue)}
+.fill .note{flex-basis:100%;margin:0;font-size:13px;color:var(--gray)}
+mark{background:#FEF3C7;color:var(--navy);border-radius:2px;padding:0 2px}
+table.issues{margin:16px 0 0;border-collapse:collapse;width:100%;font-size:15px;background:#fff}
+table.issues th,table.issues td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+table.issues th{background:#E6EEFB;color:var(--navy)}
+ol.manual{margin:12px 0 0;padding:0;list-style:none;counter-reset:m;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px}
+ol.manual li{counter-increment:m;font-size:14px;color:var(--gray);padding-left:30px;position:relative}
+ol.manual li::before{content:counter(m);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;display:grid;place-content:center}
+ol.manual li b{display:block;color:var(--navy);font-size:15px}
+.url-sample{margin:18px 0 0;font:600 18px Consolas,Menlo,monospace;color:var(--body);word-break:break-all}
+.url-sample .u{color:#1A73E8}.url-sample .r{color:#D93025}
+footer{border-top:1px solid var(--line);padding:36px 0 30px}
+footer .prize{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px}
+footer .prize b{display:block;color:var(--navy);font-size:18px}
+footer .prize span{color:var(--gray);font-size:15px}
+footer .links{margin-top:26px;font-size:15px}
+footer a{color:var(--blue)}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:rgba(66,133,244,.12)}100%{background:transparent}}
+@media (max-width:640px){ol.manual{grid-template-columns:1fr 1fr!important}h1{font-size:34px}h1 small{font-size:22px}.cols{grid-template-columns:1fr;gap:16px}ol.manual{grid-template-columns:1fr 1fr}footer .prize{grid-template-columns:1fr}.lights{height:40px;background-size:auto 40px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash{animation:none}}
+.before{margin:12px 0 0;font-size:15px;color:var(--body)}
+.before b{color:#D93025;margin-right:8px}
+.before a,.path a,.manual-h a,.back a{color:var(--blue);font-weight:700;text-decoration:none}
+nav a.ext{margin-left:auto;color:var(--blue);font-weight:700}
+.path{margin:20px 0 0;display:flex;flex-direction:column;gap:6px}
+.path .pq{margin:0 0 2px;font-size:13px;color:var(--gray)}
+.path label{display:flex;gap:10px;align-items:baseline;cursor:pointer;font-size:16px}
+.path label input{accent-color:var(--navy);transform:translateY(2px)}
+.path label b{color:var(--navy)}
+.path label span{color:var(--gray);font-size:14px}
+.path .note{margin:4px 0 0;font-size:14px;color:var(--gray)}
+.manual-h{margin:26px 0 0;font-size:15px;letter-spacing:.02em;color:var(--navy)}
+
+.back{margin:16px 0 0;font-size:15px}
+.sec{padding:40px 0 28px;border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0}
+.sec > p{margin:10px 0 0}
+table.words{margin:16px 0 0;border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+table.words th,table.words td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+table.words th{background:#E6EEFB;color:var(--navy)}
+table.words td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
+table.words td:last-child{color:var(--gray);white-space:nowrap}
+.roads{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:18px}
+.roads > div{border-top:3px solid var(--c);padding-top:12px}
+.roads h3{font-size:20px;letter-spacing:0;color:var(--navy);margin:0}
+.roads h3 small{font-size:13px;color:var(--c);margin-left:8px}
+.roads ul{margin:8px 0 0;padding-left:20px;color:var(--body)}
+.step{display:grid;grid-template-columns:1fr 1.25fr;gap:28px;align-items:start;padding:26px 0;border-top:1px dashed var(--line)}
+.step:first-of-type{border-top:0}
+.step h3{font-size:20px;letter-spacing:0;color:var(--navy);margin:0 0 8px}
+.step h3 i{font-style:normal;color:#fff;background:var(--c);border-radius:50%;width:28px;height:28px;display:inline-grid;place-content:center;font-size:15px;margin-right:10px;vertical-align:2px}
+.step ol{margin:0;padding:0;list-style:none;counter-reset:k}
+.step ol li{counter-increment:k;position:relative;padding:3px 0 3px 30px}
+.step ol li::before{content:counter(k);position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;background:#EA4335;color:#fff;font-size:12px;font-weight:700;display:grid;place-content:center}
+.step .warn{margin:10px 0 0;font-size:14px;color:#D93025}
+.step .soft{margin:10px 0 0;font-size:14px;color:var(--gray)}
+.cap{margin:6px 0 0;font-size:12px;color:var(--gray);text-align:right}
+/* GitHub 畫面示意 */
+.gh{border:1px solid #d0d7de;border-radius:8px;background:#fff;font:13px/1.5 -apple-system,"Segoe UI","Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",sans-serif;color:#1f2328;position:relative;overflow:visible}
+.gh-top{background:#f6f8fa;border-bottom:1px solid #d0d7de;border-radius:8px 8px 0 0;padding:8px 12px;display:flex;align-items:center;gap:10px;position:relative}
+.gh-o{width:22px;height:22px;border-radius:50%;background:#1f2328;flex:none}
+.gh-path{font-size:14px}.gh-path b{font-weight:600}
+.gh-sp{flex:1}
+.gh-search{flex:1;border:1px solid #d0d7de;border-radius:6px;padding:2px 8px;color:#8c959f;background:#fff;font-size:12px}
+.gh-av{width:22px;height:22px;border-radius:50%;background:#c8d1dc;flex:none}
+.gh-btn{display:inline-block;border:1px solid rgba(31,35,40,.15);background:#f6f8fa;border-radius:6px;padding:3px 12px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.gh-btn.green{background:#1f883d;border-color:#1a7f37;color:#fff}
+.gh-drop{position:absolute;right:40px;top:38px;background:#fff;border:1px solid #d0d7de;border-radius:8px;box-shadow:0 6px 16px rgba(31,35,40,.12);padding:6px;z-index:2;min-width:150px}
+.gh-drop div{padding:4px 8px;border-radius:6px}
+.gh-body{padding:16px 18px}
+.gh-body h4{margin:0 0 10px;font-size:17px;font-weight:600}
+.gh-body h5{margin:10px 0 6px;font-size:14px;font-weight:600;border-bottom:1px solid #d0d7de;padding-bottom:6px}
+.gh small{display:block;font-size:12px;color:#59636e;margin:8px 0 3px;font-weight:600}
+.gh-in{display:inline-block;border:1px solid #d0d7de;border-radius:6px;padding:3px 8px;background:#fff;min-width:110px}
+.gh-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.gh-slash{font-size:18px;padding-bottom:2px}
+.gh-end{margin-top:14px;text-align:right}
+.gh-quick{background:#ddf4ff;border:1px solid #b6e3ff;border-radius:6px;padding:10px 12px;font-size:12.5px}
+.gh a{color:#0969da;text-decoration:none}
+.gh-area{margin-top:12px;border:2px dashed #d0d7de;border-radius:8px;padding:16px;text-align:center;color:#59636e;font-size:13px}
+.gh-area .folder{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#1f2328;background:#fff;border:1px solid #d0d7de;border-radius:6px;padding:4px 10px;box-shadow:0 4px 10px rgba(31,35,40,.12);transform:rotate(-3deg);margin-bottom:8px}
+.folder::before{content:"";width:16px;height:12px;background:#54aeff;border-radius:2px;box-shadow:inset 0 3px 0 #218bff}
+.gh-files{margin:10px 0 0;padding:0;list-style:none;font:12px Consolas,Menlo,monospace;color:#1f2328}
+.gh-files li{border-bottom:1px solid #eaeef2;padding:3px 2px}
+.gh-commit{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gh-tabs{display:flex;gap:14px;padding:10px 14px 0;border-bottom:1px solid #d0d7de;font-size:13px;border-radius:8px 8px 0 0;background:#fff}
+.gh-tabs span{padding-bottom:8px}
+.gh-split{display:grid;grid-template-columns:150px 1fr}
+.gh-side{list-style:none;margin:0;padding:10px 8px;border-right:1px solid #eaeef2;font-size:13px}
+.gh-side li{padding:3px 8px;border-radius:6px}
+.gh-side li.t{color:#59636e;font-size:11.5px;font-weight:600;margin-top:6px}
+.gh-main{padding:12px 16px}
+.gh-live{background:#dafbe1;border:1px solid #aceebb;border-radius:6px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hl{outline:3px solid #FBBC04;outline-offset:2px;border-radius:6px;position:relative}
+.hl::after{content:attr(data-n);position:absolute;top:-13px;right:-13px;width:20px;height:20px;border-radius:50%;background:#EA4335;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;z-index:3}
+table.faq{margin:16px 0 0;border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+table.faq th,table.faq td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+table.faq th{background:#E6EEFB;color:var(--navy)}
+table.faq td:first-child{font-weight:700;color:var(--navy);width:34%}
+.cmd{display:flex;align-items:center;gap:12px;margin:8px 0}
+.cmd pre{max-height:none;padding:8px 14px;flex:1}
+@media (max-width:760px){#m1 .gh-body{padding-top:120px!important}.step,.roads{grid-template-columns:1fr}.gh-split{grid-template-columns:110px 1fr}table.words td:last-child{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <img class="logo" src="assets/gdg_logo.png" alt="Google Developer Group · Southern Taiwan University of Science and Technology">
+    <img class="snow" src="assets/snow.png" alt="" aria-hidden="true">
+    <p class="kicker">第 8 段補充</p>
+    <h1>GitHub 從 0 開始<small>不用裝 git，用網頁把作品變成公開網址</small></h1>
+    <p class="back"><a href="./#s8">← 回到第 8 段 Prompt</a></p>
+  </header>
+</div>
+<main class="wrap">
+  <section class="sec">
+    <h2>先認識 6 個詞</h2>
+    <table class="words"><thead><tr><th>名詞</th><th>白話</th><th>今天要用嗎</th></tr></thead><tbody>
+      <tr><td>GitHub</td><td>放程式碼的網站，像程式專用的雲端硬碟</td><td>要</td></tr>
+      <tr><td>儲存庫（repo）</td><td>GitHub 上一個專案的資料夾</td><td>要</td></tr>
+      <tr><td>Commit</td><td>存一個版本，附一句說明</td><td>網頁上按 Commit changes</td></tr>
+      <tr><td>GitHub Pages</td><td>GitHub 免費把儲存庫裡的網頁變成公開網址</td><td>要</td></tr>
+      <tr><td>Git</td><td>裝在電腦上、幫檔案記錄每個版本的工具</td><td>路線 B 才要</td></tr>
+      <tr><td>Push</td><td>把電腦裡的版本送上 GitHub</td><td>路線 B 才要</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sec">
+    <h2>上課前：註冊 GitHub</h2>
+    <div class="step" style="padding-top:14px;border:0"><div><ol>
+      <li>到 <b>github.com</b> 按 <b>Sign up</b>，輸入 Email、密碼、帳號名稱</li>
+      <li>到信箱收驗證碼填回去（有時要等幾分鐘，所以先做）</li>
+      <li>帳號名稱會變成網址：<code>https://帳號.github.io/…</code>，建議英文小寫、好記</li>
+    </ol></div>
+    <div><p class="soft" style="margin:0">已經有帳號的，確認記得密碼、能登入就好。學校電腦登入過的話，記得登出。</p></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>選一條路</h2>
+    <div class="roads">
+      <div style="--c:#188038"><h3>A　網頁上傳<small>推薦</small></h3><ul><li>不用安裝任何東西</li><li>在瀏覽器建儲存庫、拖資料夾、按幾個按鈕</li><li>第一次用 GitHub 選這條</li></ul></div>
+      <div style="--c:#1A73E8"><h3>B　讓 AI 幫你推送</h3><ul><li>電腦要先有 git，AI 工具要能執行指令</li><li>第一次會跳出 GitHub 登入授權</li><li>Mac 第一次用 git 會要求安裝開發者工具，要等好幾分鐘</li></ul></div>
+    </div>
+  </section>
+
+  <section class="sec" id="web">
+    <h2>路線 A：網頁上傳 4 步</h2>
+    <p>第 8 段 Prompt 選「用 GitHub 網頁上傳」再複製，AI 會幫你把 docs 資料夾整理好，上傳自己來。</p>
+    <div class="step" style="--c:#4285F4"><div><h3><i>1</i>建立儲存庫</h3><ol>
+      <li>登入後點右上角 <b>＋</b></li><li>選 <b>New repository</b></li><li>Repository name 輸入 <b>gesture-tree</b></li><li>選 <b>Public</b>（免費帳號要公開才能開 Pages）</li><li>按 <b>Create repository</b></li></ol></div>
+      <div><div class="gh" id="m1">
+  <div class="gh-top"><span class="gh-o"></span><span class="gh-search">Type / to search</span><span class="gh-btn hl" data-n="1">＋ ▾</span><span class="gh-av"></span>
+    <div class="gh-drop"><div class="hl" data-n="2">New repository</div><div>Import repository</div><div>New organization</div></div></div>
+  <div class="gh-body" style="padding-top:64px">
+    <h4>Create a new repository</h4>
+    <div class="gh-row"><div><small>Owner</small><span class="gh-in">你的帳號 ▾</span></div><span class="gh-slash">/</span><div><small>Repository name *</small><span class="gh-in hl" data-n="3">gesture-tree</span></div></div>
+    <small>Visibility</small><span class="gh-in hl" data-n="4"><b>Public</b>　Anyone on the internet can see this</span>
+    <div class="gh-end"><span class="gh-btn green hl" data-n="5">Create repository</span></div>
+  </div></div><p class="cap">畫面示意，實際以 GitHub 為準</p></div></div>
+    <div class="step" style="--c:#EA4335"><div><h3><i>2</i>拖進 docs 資料夾</h3><ol>
+      <li>點 <b>uploading an existing file</b><br><span class="soft">（有 README 的話：Add file → Upload files）</span></li>
+      <li>打開 Finder／檔案總管，把<b>整個 docs 資料夾</b>拖進框框</li><li>確認清單是 <code>docs/index.html</code> 這樣開頭，按 <b>Commit changes</b></li></ol>
+      <p class="warn">要用「拖」的，Choose your files 選不了資料夾。不要上傳 .env、金鑰、node_modules。</p></div>
+      <div><div class="gh" id="m2">
+  <div class="gh-top"><span class="gh-o"></span><span class="gh-path">你的帳號 / <b>gesture-tree</b></span><span class="gh-sp"></span><span class="gh-av"></span></div>
+  <div class="gh-body">
+    <div class="gh-quick"><b>Quick setup</b> — if you've done this kind of thing before<br>Get started by <a>creating a new file</a> or <a class="hl" data-n="1">uploading an existing file</a>.</div>
+    <div class="gh-area hl" data-n="2"><span class="folder">docs</span><br>Drag files here to add them to your repository<br><span style="font-size:12px">Or <a>choose your files</a></span></div>
+    <ul class="gh-files"><li>docs/index.html</li><li>docs/main.js</li><li>docs/style.css</li><li>docs/.nojekyll</li></ul>
+    <div class="gh-commit"><span class="gh-in">Add files via upload</span><span class="gh-btn green hl" data-n="3">Commit changes</span></div>
+  </div></div><p class="cap">畫面示意，實際以 GitHub 為準</p></div></div>
+    <div class="step" style="--c:#FBBC04"><div><h3><i>3</i>開啟 Pages</h3><ol>
+      <li>上方點 <b>Settings</b></li><li>左邊點 <b>Pages</b></li><li>Source 選 <b>Deploy from a branch</b></li><li>Branch 選 <b>main</b>、資料夾選 <b>/docs</b>，按 <b>Save</b></li></ol></div>
+      <div><div class="gh" id="m3">
+  <div class="gh-tabs"><span>Code</span><span>Issues</span><span>Pull requests</span><span>Actions</span><span class="hl" data-n="1" style="padding:0 4px 6px">Settings</span></div>
+  <div class="gh-split">
+    <ul class="gh-side"><li>General</li><li>Collaborators</li><li class="t">Code and automation</li><li>Branches</li><li>Actions</li><li class="hl" data-n="2">Pages</li></ul>
+    <div class="gh-main"><h4 style="margin:0 0 4px;font-size:17px;font-weight:600">GitHub Pages</h4>
+      <h5 style="margin:8px 0 4px;font-size:14px;font-weight:600">Build and deployment</h5>
+      <small>Source</small><span class="gh-btn hl" data-n="3">Deploy from a branch ▾</span>
+      <small>Branch</small><span class="hl" data-n="4" style="display:inline-flex;gap:6px;padding:2px"><span class="gh-btn">main ▾</span><span class="gh-btn">/docs ▾</span><span class="gh-btn">Save</span></span>
+    </div></div></div><p class="cap">畫面示意，實際以 GitHub 為準</p></div></div>
+    <div class="step" style="--c:#34A853"><div><h3><i>4</i>拿到網址</h3><ol>
+      <li>等 1～2 分鐘，重新整理 Pages 頁面</li><li>上方出現 <b>Your site is live at …</b>，按 <b>Visit site</b></li></ol>
+      <p class="soft">用手機、無痕視窗各開一次，確認別人不用登入也能玩。</p>
+      <p class="soft"><b>之後改了作品</b>：回到儲存庫 → Add file → Upload files → 再拖一次 docs 資料夾（同名檔案會蓋過去）→ Commit changes → 等一兩分鐘。</p></div>
+      <div><div class="gh" id="m4">
+  <div class="gh-body"><h4>GitHub Pages</h4>
+    <div class="gh-live hl" data-n="1"><span>Your site is live at <b>https://你的帳號.github.io/gesture-tree/</b></span><span class="gh-btn">Visit site</span></div>
+    <small style="font-weight:400">Last deployed by 你的帳號 1 minute ago</small></div></div><p class="cap">畫面示意，實際以 GitHub 為準</p></div></div>
+  </section>
+
+  <section class="sec" id="git">
+    <h2>路線 B：讓 AI 幫你推送</h2>
+    <div class="step" style="border:0;padding-top:14px"><div><ol>
+      <li>在終端機輸入下面這行，出現版本號才走這條</li>
+      <li>第 8 段 Prompt 選「讓 AI 幫我推送」再複製</li>
+      <li>跳出 GitHub 登入或授權畫面，照畫面按 Authorize／Continue</li>
+      <li>卡超過 5 分鐘就改走路線 A，作品不會不見</li></ol></div>
+      <div class="prompt open" style="margin-top:0"><div class="bar"><span>終端機輸入</span><button class="copy" data-for="gv">複製</button></div><pre id="gv">git --version</pre>
+      <p class="soft">出現像 <code>git version 2.x.x</code> 就是有裝；跳出安裝視窗或說找不到指令，就走路線 A。</p></div></div>
+  </section>
+
+  <section class="sec">
+    <h2>常見問題</h2>
+    <table class="faq"><thead><tr><th>看到</th><th>先試</th></tr></thead><tbody>
+      <tr><td>打開網址是 404</td><td>等 1～2 分鐘再重新整理；確認 Branch 選的是 /docs；確認有 docs/index.html（全小寫）</td></tr>
+      <tr><td>沒有 docs 資料夾，檔案散在外面</td><td>剛剛是選檔案不是拖資料夾。Pages 的資料夾改選 /(root) 也可以</td></tr>
+      <tr><td>Pages 頁面要你升級才能用</td><td>儲存庫是 Private。到 Settings → General 最下面改成 Public</td></tr>
+      <tr><td>網頁只有文字，沒有樣式或 3D</td><td>路徑問題。按 F12 看 Console 紅字，貼給 AI</td></tr>
+      <tr><td>鏡頭不能用</td><td>網址要是 https://…github.io，不能用 file:// 開</td></tr>
+      <tr><td>改了作品，網頁沒更新</td><td>等 1～2 分鐘；按 Ctrl＋Shift＋R（Mac：⌘⇧R）強制重新整理</td></tr>
+    </tbody></table>
+  </section>
+  <footer><p class="links"><a href="./">← 回到 8 段 Prompt</a> · GDG on Campus STUST · IG <a href="https://www.instagram.com/gdg.on.campus_stust/">@gdg.on.campus_stust</a></p></footer>
+</main>
+<script>
+document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+  const t = document.getElementById(b.dataset.for).textContent; let ok = true;
+  try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; }
+  const old = b.textContent; b.textContent = ok ? "已複製 ✓" : "請手動複製"; b.classList.toggle("done", ok); setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1600);
+}));
+</script>
+</body>
+</html>

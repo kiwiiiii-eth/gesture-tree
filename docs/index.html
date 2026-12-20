@@ -73,7 +73,7 @@ mark{background:#FEF3C7;color:var(--navy);border-radius:2px;padding:0 2px}
 table.issues{margin:16px 0 0;border-collapse:collapse;width:100%;font-size:15px;background:#fff}
 table.issues th,table.issues td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 table.issues th{background:#E6EEFB;color:var(--navy)}
-ol.manual{margin:22px 0 0;padding:0;list-style:none;counter-reset:m;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+ol.manual{margin:12px 0 0;padding:0;list-style:none;counter-reset:m;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 18px}
 ol.manual li{counter-increment:m;font-size:14px;color:var(--gray);padding-left:30px;position:relative}
 ol.manual li::before{content:counter(m);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;display:grid;place-content:center}
 ol.manual li b{display:block;color:var(--navy);font-size:15px}
@@ -87,8 +87,20 @@ footer .links{margin-top:26px;font-size:15px}
 footer a{color:var(--blue)}
 .flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%{background:rgba(66,133,244,.12)}100%{background:transparent}}
-@media (max-width:640px){h1{font-size:34px}h1 small{font-size:22px}.cols{grid-template-columns:1fr;gap:16px}ol.manual{grid-template-columns:1fr 1fr}footer .prize{grid-template-columns:1fr}.lights{height:40px;background-size:auto 40px}}
+@media (max-width:640px){ol.manual{grid-template-columns:1fr 1fr!important}h1{font-size:34px}h1 small{font-size:22px}.cols{grid-template-columns:1fr;gap:16px}ol.manual{grid-template-columns:1fr 1fr}footer .prize{grid-template-columns:1fr}.lights{height:40px;background-size:auto 40px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash{animation:none}}
+.before{margin:12px 0 0;font-size:15px;color:var(--body)}
+.before b{color:#D93025;margin-right:8px}
+.before a,.path a,.manual-h a,.back a{color:var(--blue);font-weight:700;text-decoration:none}
+nav a.ext{margin-left:auto;color:var(--blue);font-weight:700}
+.path{margin:20px 0 0;display:flex;flex-direction:column;gap:6px}
+.path .pq{margin:0 0 2px;font-size:13px;color:var(--gray)}
+.path label{display:flex;gap:10px;align-items:baseline;cursor:pointer;font-size:16px}
+.path label input{accent-color:var(--navy);transform:translateY(2px)}
+.path label b{color:var(--navy)}
+.path label span{color:var(--gray);font-size:14px}
+.path .note{margin:4px 0 0;font-size:14px;color:var(--gray)}
+.manual-h{margin:26px 0 0;font-size:15px;letter-spacing:.02em;color:var(--navy)}
 </style>
 </head>
 <body>
@@ -101,9 +113,10 @@ footer a{color:var(--blue)}
     <h1>Hand Tracking Tree<small>用手勢辨識打造互動聖誕樹</small></h1>
     <p class="meta"><b>12/23（三）</b><b>17:00–20:00</b><b>C105</b>講師 Kiwi</p>
     <p class="handoff">用手機掃進來的？Prompt 要貼在筆電的 AI 工具裡，請在筆電打開 <code>kiwiiiii-eth.github.io/gesture-tree</code></p>
+    <p class="before"><b>上課前</b>還沒有 GitHub 帳號的話，先到 github.com 註冊並完成 Email 驗證，第 8 段會用到。<a href="github.html">GitHub 從 0 開始 →</a></p>
   </header>
 </div>
-<nav><div class="wrap"><a href="#s1" style="--c:#1A73E8"><b>1</b>建立基本聖誕樹</a><a href="#s2" style="--c:#D93025"><b>2</b>燈光、風雪與配色</a><a href="#s3" style="--c:#E37400"><b>3</b>裝飾聖誕樹與保存卡片</a><a href="#s4" style="--c:#188038"><b>4</b>接上攝影機與手部辨識</a><a href="#s5" style="--c:#1A73E8"><b>5</b>食指旋鈕</a><a href="#s6" style="--c:#D93025"><b>6</b>捏合掛飾、張掌風雪、握拳切燈</a><a href="#s7" style="--c:#E37400"><b>7</b>聖誕驚喜盲盒</a><a href="#s8" style="--c:#188038"><b>8</b>部署到 GitHub Pages</a></div></nav>
+<nav><div class="wrap"><a href="#s1" style="--c:#1A73E8"><b>1</b>建立基本聖誕樹</a><a href="#s2" style="--c:#D93025"><b>2</b>燈光、風雪與配色</a><a href="#s3" style="--c:#E37400"><b>3</b>裝飾聖誕樹與保存卡片</a><a href="#s4" style="--c:#188038"><b>4</b>接上攝影機與手部辨識</a><a href="#s5" style="--c:#1A73E8"><b>5</b>食指旋鈕</a><a href="#s6" style="--c:#D93025"><b>6</b>捏合掛飾、張掌風雪、握拳切燈</a><a href="#s7" style="--c:#E37400"><b>7</b>聖誕驚喜盲盒</a><a href="#s8" style="--c:#188038"><b>8</b>部署到 GitHub Pages</a><a href="github.html" class="ext">GitHub 從 0 開始</a></div></nav>
 <main class="wrap">
   <section class="rules">
     <h2>開始前先看</h2>
@@ -455,11 +468,17 @@ Gesture Tree｜掌心聖誕
       <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">先填好自己的 GitHub 帳號與儲存庫名稱</li><li style="--d:#EA4335">用獨立公開儲存庫，不動其他私人專案</li><li style="--d:#FBBC04">發布來源：main 分支的 /docs</li><li style="--d:#34A853">部署前檢查：相對路徑、.nojekyll、沒有金鑰</li></ul></div>
       <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-8-0"><span>無痕視窗打得開</span></label></li><li><label><input type="checkbox" data-k="gt-8-1"><span>手機也能玩</span></label></li><li><label><input type="checkbox" data-k="gt-8-2"><span>鏡頭在 HTTPS 能要求權限</span></label></li></ul></div>
     </div>
-    <p class="tip">AI 沒辦法替你操作 GitHub 時，照下面「手動 6 步」做。</p>
+    <p class="tip">第一次用 GitHub 的話選「用 GitHub 網頁上傳」，AI 只負責整理檔案，上傳照下面 4 步自己來。</p>
       <div class="fill">
         <label>你的 GitHub 帳號<input id="gh-user" placeholder="例如 octocat" autocomplete="off" spellcheck="false"></label>
         <label>儲存庫名稱<input id="gh-repo" value="gesture-tree" autocomplete="off" spellcheck="false"></label>
         <p class="note">填好後，下面的 Prompt 會自動代入，直接複製就好。</p>
+      </div>
+      <div class="path">
+        <p class="pq">你要怎麼上傳到 GitHub？</p>
+        <label><input type="radio" name="gh-path" value="web" checked><b>用 GitHub 網頁上傳</b><span>不用裝 git，第一次做選這個</span></label>
+        <label><input type="radio" name="gh-path" value="git"><b>讓 AI 幫我推送</b><span>電腦已經有 git，AI 工具能執行指令</span></label>
+        <p class="note">沒用過 GitHub？先看 <a href="github.html">GitHub 從 0 開始（圖解）</a></p>
       </div>
     <div class="prompt">
       <div class="bar"><span>第 8 段 Prompt</span><button class="copy" data-for="p8">複製 Prompt</button></div>
@@ -515,9 +534,10 @@ main 分支的 /docs
 並清楚區分已完成的驗證與仍需我真人測試的部分。</pre>
       <button class="more">展開全文</button>
     </div>
+      <h3 class="manual-h">網頁上傳 4 步　<a href="github.html">看圖解 →</a></h3>
       <ol class="manual">
-        <li><b>建立公開儲存庫</b>例如 gesture-tree</li><li><b>上傳專案</b>保留 docs/ 資料夾</li><li><b>Settings → Pages</b></li>
-        <li><b>Source</b>Deploy from a branch</li><li><b>Branch</b>main ／ /docs → Save</li><li><b>等一兩分鐘</b>重新整理，出現網址</li>
+        <li><b>建立儲存庫</b>＋ → New repository，選 Public</li><li><b>拖進 docs 資料夾</b>uploading an existing file → Commit changes</li>
+        <li><b>開啟 Pages</b>Settings → Pages：main、/docs → Save</li><li><b>等一兩分鐘</b>出現 Your site is live at …</li>
       </ol>
       <p class="url-sample">https://<span class="u">你的帳號</span>.github.io/<span class="r">gesture-tree</span>/</p>
   </section>
@@ -543,12 +563,19 @@ main 分支的 /docs
     let t = esc(raw8);
     if (user) t = t.replace("【填入你的 GitHub 帳號】", "<mark>" + esc(user) + "</mark>");
     if (repo) t = t.replace("【例如 gesture-tree】", "<mark>" + esc(repo) + "</mark>");
+    const web = ($('input[name="gh-path"]:checked') || {}).value !== "git";
+    if (web) t += "\n\n<mark>" + esc(WEB_NOTE) + "</mark>";
     p8.innerHTML = t;
     const su = $(".url-sample .u"), sr = $(".url-sample .r");
     if (su) { su.textContent = user || "你的帳號"; sr.textContent = repo || "gesture-tree"; }
     try { localStorage.setItem("gt-user", user); localStorage.setItem("gt-repo", repo); } catch (e) {}
   }
-  if (u) { try { u.value = localStorage.getItem("gt-user") || ""; r.value = localStorage.getItem("gt-repo") || "gesture-tree"; } catch (e) {} u.oninput = r.oninput = fill8; fill8(); }
+  const WEB_NOTE = "補充：我電腦沒有 git，會自己用 GitHub 網頁上傳。請不要執行 git 指令，也不要幫我安裝 git；只要完成上面的部署前檢查、整理好 docs 資料夾，再告訴我要把哪個資料夾拖進 GitHub 的上傳頁面。";
+  if (u) { try { u.value = localStorage.getItem("gt-user") || ""; r.value = localStorage.getItem("gt-repo") || "gesture-tree";
+      const pv = localStorage.getItem("gt-path"); if (pv) $('input[name="gh-path"][value="' + pv + '"]').checked = true; } catch (e) {}
+    u.oninput = r.oninput = fill8;
+    $$('input[name="gh-path"]').forEach((x) => x.addEventListener("change", () => { try { localStorage.setItem("gt-path", x.value); } catch (e) {} fill8(); }));
+    fill8(); }
   // 複製
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); return true; }
