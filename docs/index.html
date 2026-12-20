@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand Tracking Tree｜8 段 Prompt</title>
+<meta name="description" content="GDG on Campus STUST Vibe Coding 工作坊：用手勢辨識打造互動聖誕樹的 8 段 Prompt">
+<style>
+:root{--navy:#17265F;--blue:#2457C5;--body:#2E3A59;--gray:#6B7690;--line:#C9D6EA;--ice:#F3F7FD}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;color:var(--body);font:16px/1.75 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:#fff linear-gradient(180deg,#fff 0,#F1F6FD 1400px,#EAF2FC 100%) no-repeat}
+.lights{height:58px;background:url(assets/lights.png) repeat-x left top/auto 58px}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px}
+header{padding:18px 0 8px;position:relative}
+header .logo{width:260px;max-width:70%;display:block}
+.kicker{margin:26px 0 4px;color:var(--blue);font-weight:700;letter-spacing:.12em;font-size:14px}
+h1{margin:0;color:var(--navy);font-size:44px;line-height:1.15;letter-spacing:-.01em}
+h1 small{display:block;font-size:28px;margin-top:8px;letter-spacing:0}
+.meta{margin:18px 0 0;color:var(--gray);font-size:15px}
+.meta b{color:var(--blue);font-weight:700;margin-right:18px}
+.snow{position:absolute;right:6px;top:34px;width:44px;opacity:.6}
+.handoff{margin:22px 0 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px;color:var(--gray)}
+.handoff code{font:600 16px/1.4 Consolas,Menlo,monospace;color:var(--navy);background:none;padding:0;white-space:nowrap}
+nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:28px}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--body);font-size:14px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+nav a b{color:var(--c);margin-right:4px}
+nav a.on{background:var(--navy);color:#fff}nav a.on b{color:#fff}
+.rules{padding:34px 0 10px}
+h2{margin:0;color:var(--navy);font-size:28px;line-height:1.3}
+h3{margin:0 0 8px;font-size:13px;letter-spacing:.1em;color:var(--blue)}
+h3.ok{color:#188038}
+.rules ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:r}
+.rules ol li{counter-increment:r;padding:10px 0 10px 46px;position:relative;border-bottom:1px solid #E1E8F2}
+.rules ol li::before{content:counter(r);position:absolute;left:4px;top:2px;font-size:30px;font-weight:700;color:var(--c)}
+.rules ol li b{color:var(--navy);font-size:18px;display:block}
+.rules ol li span{color:var(--gray);font-size:15px}
+.ask{margin-top:26px}
+.stage{padding:44px 0 30px;border-top:1px solid var(--line)}
+.label{margin:0;color:var(--c);font-weight:700;letter-spacing:.08em;font-size:14px}
+.goal{margin:4px 0 18px;font-size:18px;color:var(--navy)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px}
+ul.pts,ul.chk{margin:0;padding:0;list-style:none}
+ul.pts li{position:relative;padding:3px 0 3px 20px}
+ul.pts li::before{content:"";position:absolute;left:2px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--d)}
+ul.chk li{padding:3px 0}
+ul.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+ul.chk input{appearance:none;flex:none;width:18px;height:18px;margin:5px 0 0;border:1.5px solid #188038;border-radius:3px;background:#fff;display:grid;place-content:center;cursor:pointer}
+ul.chk input:checked{background:#188038}
+ul.chk input:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+ul.chk input:checked+span{color:var(--gray);text-decoration:line-through}
+.tip{margin:18px 0 0;padding-left:14px;border-left:3px solid var(--c);color:var(--body);font-size:15px}
+code{font-family:Consolas,Menlo,monospace;font-size:.92em;background:var(--ice);padding:1px 5px;border-radius:3px}
+.prompt{margin-top:20px;position:relative}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:0 0 8px}
+.bar span{font-size:13px;color:var(--gray);letter-spacing:.06em}
+button{font:inherit;cursor:pointer}
+.copy{border:1px solid var(--navy);background:#fff;color:var(--navy);font-size:14px;font-weight:700;padding:5px 14px;border-radius:99px}
+.copy:hover{background:var(--navy);color:#fff}
+.copy.done{background:#188038;border-color:#188038;color:#fff}
+pre{margin:0;background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;font:14px/1.7 Consolas,Menlo,"PingFang TC","Microsoft JhengHei",monospace;color:var(--body);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:hidden;position:relative}
+.prompt.open pre{max-height:none}
+.prompt:not(.open)::after{content:"";position:absolute;left:1px;right:1px;bottom:41px;height:70px;background:linear-gradient(rgba(255,255,255,0),#fff);border-radius:0 0 6px 6px;pointer-events:none}
+.more{display:block;margin:8px 0 0;border:0;background:none;color:var(--blue);font-size:14px;padding:4px 0}
+.fill{margin:20px 0 0;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.fill label{display:flex;flex-direction:column;font-size:13px;color:var(--gray);gap:4px}
+.fill input{font:16px Consolas,Menlo,monospace;color:var(--navy);border:0;border-bottom:1.5px solid var(--navy);background:transparent;padding:4px 2px;width:220px;outline:none}
+.fill input:focus{border-color:var(--blue)}
+.fill .note{flex-basis:100%;margin:0;font-size:13px;color:var(--gray)}
+mark{background:#FEF3C7;color:var(--navy);border-radius:2px;padding:0 2px}
+table.issues{margin:16px 0 0;border-collapse:collapse;width:100%;font-size:15px;background:#fff}
+table.issues th,table.issues td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+table.issues th{background:#E6EEFB;color:var(--navy)}
+ol.manual{margin:22px 0 0;padding:0;list-style:none;counter-reset:m;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px}
+ol.manual li{counter-increment:m;font-size:14px;color:var(--gray);padding-left:30px;position:relative}
+ol.manual li::before{content:counter(m);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;display:grid;place-content:center}
+ol.manual li b{display:block;color:var(--navy);font-size:15px}
+.url-sample{margin:18px 0 0;font:600 18px Consolas,Menlo,monospace;color:var(--body);word-break:break-all}
+.url-sample .u{color:#1A73E8}.url-sample .r{color:#D93025}
+footer{border-top:1px solid var(--line);padding:36px 0 30px}
+footer .prize{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:14px}
+footer .prize b{display:block;color:var(--navy);font-size:18px}
+footer .prize span{color:var(--gray);font-size:15px}
+footer .links{margin-top:26px;font-size:15px}
+footer a{color:var(--blue)}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:rgba(66,133,244,.12)}100%{background:transparent}}
+@media (max-width:640px){h1{font-size:34px}h1 small{font-size:22px}.cols{grid-template-columns:1fr;gap:16px}ol.manual{grid-template-columns:1fr 1fr}footer .prize{grid-template-columns:1fr}.lights{height:40px;background-size:auto 40px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash{animation:none}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <img class="logo" src="assets/gdg_logo.png" alt="Google Developer Group · Southern Taiwan University of Science and Technology">
+    <img class="snow" src="assets/snow.png" alt="" aria-hidden="true">
+    <p class="kicker">VIBE CODING WORKSHOP</p>
+    <h1>Hand Tracking Tree<small>用手勢辨識打造互動聖誕樹</small></h1>
+    <p class="meta"><b>12/23（三）</b><b>17:00–20:00</b><b>C105</b>講師 Kiwi</p>
+    <p class="handoff">用手機掃進來的？Prompt 要貼在筆電的 AI 工具裡，請在筆電打開 <code>kiwiiiii-eth.github.io/gesture-tree</code></p>
+  </header>
+</div>
+<nav><div class="wrap"><a href="#s1" style="--c:#1A73E8"><b>1</b>建立基本聖誕樹</a><a href="#s2" style="--c:#D93025"><b>2</b>燈光、風雪與配色</a><a href="#s3" style="--c:#E37400"><b>3</b>裝飾聖誕樹與保存卡片</a><a href="#s4" style="--c:#188038"><b>4</b>接上攝影機與手部辨識</a><a href="#s5" style="--c:#1A73E8"><b>5</b>食指旋鈕</a><a href="#s6" style="--c:#D93025"><b>6</b>捏合掛飾、張掌風雪、握拳切燈</a><a href="#s7" style="--c:#E37400"><b>7</b>聖誕驚喜盲盒</a><a href="#s8" style="--c:#188038"><b>8</b>部署到 GitHub Pages</a></div></nav>
+<main class="wrap">
+  <section class="rules">
+    <h2>開始前先看</h2>
+    <ol>
+      <li style="--c:#1A73E8"><b>8 段依序貼在同一個 AI 對話</b><span>AI 才記得前面做過什麼</span></li>
+      <li style="--c:#D93025"><b>每段先操作，對照「完成檢查」</b><span>全部打勾才貼下一段（勾選會留在這個瀏覽器）</span></li>
+      <li style="--c:#E37400"><b>有錯先修好，再貼下一段</b><span>問題累積起來會越來越難改</span></li>
+    </ol>
+    <div class="ask prompt open">
+      <div class="bar"><span>卡住時這樣跟 AI 說</span><button class="copy" data-for="ask">複製句型</button></div>
+      <pre id="ask">我按了「＿＿」，
+預期會＿＿，
+但實際看到＿＿。
+
+Console 錯誤訊息：
+（F12，Mac 按 ⌥⌘I → Console，把紅字貼在這裡）</pre>
+    </div>
+  </section>
+
+  <section id="s1" class="stage" style="--c:#1A73E8">
+    <p class="label">第 1 段</p>
+    <h2>建立基本聖誕樹</h2>
+    <p class="goal">先做出看得見、轉得動的第一版</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">Three.js 粒子組成立體聖誕樹</li><li style="--d:#EA4335">星星、螺旋燈串、樹下禮物</li><li style="--d:#FBBC04">滑鼠或觸控拖曳旋轉</li><li style="--d:#34A853">檔案放 docs/，一律相對路徑</li><li style="--d:#4285F4">先不接鏡頭、不發布</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-1-0"><span>看得到立體樹</span></label></li><li><label><input type="checkbox" data-k="gt-1-1"><span>拖曳能旋轉</span></label></li><li><label><input type="checkbox" data-k="gt-1-2"><span>縮小視窗也能操作</span></label></li></ul></div>
+    </div>
+    <p class="tip">貼完後請 AI 告訴你怎麼啟動。通常是在專案資料夾開本機伺服器，再用瀏覽器打開 <code>http://localhost:…</code>。</p>
+    <div class="prompt">
+      <div class="bar"><span>第 1 段 Prompt</span><button class="copy" data-for="p1">複製 Prompt</button></div>
+      <pre id="p1">你是我的 Vibe Coding 開發夥伴。請陪我分階段製作：
+
+Gesture Tree｜掌心聖誕
+
+這是一個結合 GDG 四色風格、聖誕節與手勢互動的網站。
+這一階段先完成基本網站與 3D 聖誕樹。
+
+請直接建立專案檔案，不要只給我程式片段。
+
+技術：
+- HTML、CSS、JavaScript ES Modules。
+- 使用 Three.js，固定相容版本，不使用 latest。
+- 不需要後端、資料庫、付費 API 或 API Key。
+- 發布用的檔案放在 docs/。
+- 所有內部資源使用相對路徑，方便之後部署 GitHub Pages。
+
+視覺：
+- 白色、淡冰藍背景，深藍文字。
+- 使用 Google 藍、紅、黃、綠四色點綴。
+- 加入簡單的四色聖誕燈串、雪花與程式括號。
+- 繁體中文介面。
+- 主標題：Gesture Tree
+- 副標題：打造你的互動聖誕樹
+- 沒有提供官方 GDG 標誌時，使用文字與四色幾何裝飾即可。
+
+聖誕樹：
+- 使用粒子組成立體綠色聖誕樹。
+- 加上發光星星、螺旋燈串與樹下禮物。
+- 可以用滑鼠或觸控左右拖曳旋轉。
+- 使用平順動畫，注意手機效能。
+- 不要用一張圖片代替互動場景。
+
+版面：
+- 中央的聖誕樹是主角。
+- 預留左側裝飾盤與右側手勢預覽的位置。
+- 手機版避免面板遮住聖誕樹。
+
+請先檢查工作目錄，再開始實作。
+完成後告訴我如何啟動與開啟網站。
+這一階段先不要加入攝影機，也不要發布到網路。</pre>
+      <button class="more">展開全文</button>
+    </div>
+  </section>
+
+  <section id="s2" class="stage" style="--c:#D93025">
+    <p class="label">第 2 段</p>
+    <h2>燈光、風雪與配色</h2>
+    <p class="goal">用一段文字，替作品加上場景控制</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">下雪、點燈、星河、聚攏、重設</li><li style="--d:#EA4335">三種配色：經典聖誕、香檳星光、極光雪夜</li><li style="--d:#FBBC04">按鈕要顯示目前狀態</li><li style="--d:#34A853">切換要平順，不能突然跳動</li><li style="--d:#4285F4">顧手機效能、支援減少動態</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-2-0"><span>每個按鈕都有作用</span></label></li><li><label><input type="checkbox" data-k="gt-2-1"><span>星河能回到樹形</span></label></li><li><label><input type="checkbox" data-k="gt-2-2"><span>配色切換正常</span></label></li></ul></div>
+    </div>
+    <p class="tip">擴充既有作品時，開頭一定要有「保留已完成的功能」，不然 AI 可能整個重寫。</p>
+    <div class="prompt">
+      <div class="bar"><span>第 2 段 Prompt</span><button class="copy" data-for="p2">複製 Prompt</button></div>
+      <pre id="p2">請延續目前的 Gesture Tree，保留已完成的功能，加入場景控制。
+
+新增：
+1. 下雪按鈕：開啟或關閉飄雪。
+2. 點燈按鈕：切換燈串與星星的亮度。
+3. 星河按鈕：粒子從樹形平滑散開。
+4. 聚攏按鈕：粒子重新組成聖誕樹。
+5. 三種配色：經典聖誕、香檳星光、極光雪夜。
+6. 重設按鈕：恢復初始場景。
+
+要求：
+- 按鈕放在清楚的下方操作列。
+- 按鈕要顯示目前狀態。
+- 切換效果不能突然跳動。
+- 點按鈕時，不要同時拖動聖誕樹。
+- 控制雪量與粒子數，避免手機卡頓。
+- 支援 prefers-reduced-motion，減少動態時降低動畫強度。
+- 不要破壞原本的拖曳旋轉。
+
+請實作並檢查這些按鈕是否真的有效。
+完成後簡短列出可以操作的功能。</pre>
+      <button class="more">展開全文</button>
+    </div>
+  </section>
+
+  <section id="s3" class="stage" style="--c:#E37400">
+    <p class="label">第 3 段</p>
+    <h2>裝飾聖誕樹與保存卡片</h2>
+    <p class="goal">先把按鈕玩法做完整，下一段再接手勢</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">裝飾盤：球、星星、鈴鐺、拐杖、薑餅人、襪子</li><li style="--d:#EA4335">點裝飾再點樹就掛上，也能自動掛</li><li style="--d:#FBBC04">寄一個願望：60 字、存在 localStorage</li><li style="--d:#34A853">保存聖誕卡：直式 PNG 1200 × 1500</li><li style="--d:#4285F4">旋轉、掛飾、風雪、點燈整理成函式</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-3-0"><span>裝飾跟著樹轉</span></label></li><li><label><input type="checkbox" data-k="gt-3-1"><span>重新整理後願望還在</span></label></li><li><label><input type="checkbox" data-k="gt-3-2"><span>PNG 能下載</span></label></li></ul></div>
+    </div>
+    <p class="tip">最後一點最重要：整理成可以重複呼叫的函式，第 5、6 段的手勢就是直接呼叫它們。</p>
+    <div class="prompt">
+      <div class="bar"><span>第 3 段 Prompt</span><button class="copy" data-for="p3">複製 Prompt</button></div>
+      <pre id="p3">請延續目前網站，加入裝飾與聖誕卡。
+
+左側裝飾盤提供：
+- 聖誕球
+- 星星
+- 鈴鐺
+- 糖果拐杖
+- 薑餅人
+- 小襪子
+
+操作：
+- 點選裝飾後，再點樹上就能掛上。
+- 也提供直接自動掛到合適位置的操作。
+- 裝飾需有立體位置，跟著樹旋轉。
+- 限制最大裝飾數，避免效能問題。
+- 提供清除裝飾功能。
+- 手機觸控也能操作。
+
+加入「寄一個願望」：
+- 輸入最多 60 字。
+- 正確處理繁體中文與 emoji。
+- 使用安全文字呈現，不把輸入當 HTML 執行。
+- 使用 localStorage 保存願望。
+
+加入「保存聖誕卡」：
+- 產生直式 PNG，例如 1200 × 1500。
+- 包含目前的樹、裝飾、願望與聖誕祝福。
+- 不把工具列、設定面板放進卡片。
+- 提供預覽與下載。
+
+請把「旋轉、掛飾、風雪、點燈」整理成可重複呼叫的功能，
+方便下一階段接上手勢控制。
+
+先不要加入攝影機，完成並確認按鈕玩法可以獨立運作。</pre>
+      <button class="more">展開全文</button>
+    </div>
+  </section>
+
+  <section id="s4" class="stage" style="--c:#188038">
+    <p class="label">第 4 段</p>
+    <h2>接上攝影機與手部辨識</h2>
+    <p class="goal">這一段只確認「看得到手」</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">MediaPipe Hand Landmarker，固定版本</li><li style="--d:#EA4335">按「開啟手勢魔法」才要鏡頭權限</li><li style="--d:#FBBC04">右側鏡像預覽＋四色手部骨架</li><li style="--d:#34A853">最多兩隻手，顯示真實狀態</li><li style="--d:#4285F4">影像只在瀏覽器本機處理</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-4-0"><span>骨架跟著手移動</span></label></li><li><label><input type="checkbox" data-k="gt-4-1"><span>左右方向正確</span></label></li><li><label><input type="checkbox" data-k="gt-4-2"><span>關閉後鏡頭指示燈熄滅</span></label></li></ul></div>
+    </div>
+    <p class="tip">鏡頭只能在 <code>localhost</code> 或 <code>https://</code> 使用。直接點兩下 index.html 是 <code>file://</code>，瀏覽器會擋鏡頭。</p>
+      <table class="issues"><thead><tr><th>看到</th><th>先試</th></tr></thead><tbody>
+        <tr><td>瀏覽器擋掉權限</td><td>網址列左邊的圖示 → 重新允許鏡頭</td></tr>
+        <tr><td>一直顯示載入中</td><td>檢查網路，模型要從網路下載</td></tr>
+        <tr><td>鏡頭被佔用</td><td>關掉 Meet、Teams、相機 App</td></tr>
+        <tr><td>畫面變卡</td><td>請 AI 降低辨識頻率</td></tr></tbody></table>
+    <div class="prompt">
+      <div class="bar"><span>第 4 段 Prompt</span><button class="copy" data-for="p4">複製 Prompt</button></div>
+      <pre id="p4">請在目前網站加入 MediaPipe Tasks Vision 的 Hand Landmarker。
+
+這一階段只完成攝影機與手部辨識，先不要加入旋轉或掛飾手勢。
+
+要求：
+- 固定相容的依賴版本，不使用 latest。
+- 只有按下「開啟手勢魔法」才要求攝影機權限。
+- 右側顯示鏡像攝影機預覽。
+- 疊加手部骨架與四色關節點。
+- 指尖光點要對應使用者在預覽中看到的位置。
+- 正確處理鏡像、裁切與不同長寬比。
+- 最多同時辨識兩隻手。
+- 顯示「載入中」「偵測到手」「尚未看到手」等真實狀態。
+- GPU 初始化失敗時，可嘗試 CPU。
+- 攝影機被拒絕或模型下載失敗時，提供清楚提示。
+- 關閉攝影機時停止所有影像軌道。
+- 重複開關不能產生多個辨識迴圈。
+- 控制辨識頻率，避免拖慢 3D 畫面。
+- 影像只在瀏覽器本機處理，不建立影像上傳端點。
+- 保留所有滑鼠與按鈕玩法。
+
+請提醒我：攝影機需要 HTTPS 或 localhost，不能直接用 file:// 開啟。
+
+完成後提供真人測試步驟。
+如果你無法操作真實攝影機，請明確說明，不要聲稱已完成真人驗證。</pre>
+      <button class="more">展開全文</button>
+    </div>
+  </section>
+
+  <section id="s5" class="stage" style="--c:#1A73E8">
+    <p class="label">第 5 段</p>
+    <h2>食指旋鈕：輕轉手腕就轉樹</h2>
+    <p class="goal">今天的主要互動，先單獨調到順手</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">豎起食指、其餘收起，像轉小旋鈕</li><li style="--d:#EA4335">用相鄰兩格的角度差連續控制</li><li style="--d:#FBBC04">防抖＋三種靈敏度，預設輕鬆</li><li style="--d:#34A853">手離開再入鏡，重新建立基準</li><li style="--d:#4285F4">放下手後平順減速</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-5-0"><span>小動作就能轉</span></label></li><li><label><input type="checkbox" data-k="gt-5-1"><span>反方向能轉回</span></label></li><li><label><input type="checkbox" data-k="gt-5-2"><span>靜止不亂轉</span></label></li><li><label><input type="checkbox" data-k="gt-5-3"><span>再入鏡不跳動</span></label></li></ul></div>
+    </div>
+    <p class="tip">手感不對時，請 AI「把靈敏度調高一點」或「平滑再多一點」，不要整段重貼。</p>
+    <div class="prompt">
+      <div class="bar"><span>第 5 段 Prompt</span><button class="copy" data-for="p5">複製 Prompt</button></div>
+      <pre id="p5">請把目前的手部辨識接上聖誕樹旋轉。
+
+操作方式：
+使用者豎起食指，其餘三指收起，
+像轉小旋鈕一樣輕轉手腕，樹就跟著正反旋轉。
+
+重要：
+不要要求使用者先畫完完整圓圈，才觸發轉一圈動畫。
+
+實作要求：
+- 根據食指相對手腕的方向變化，連續控制旋轉。
+- 使用相鄰影格角度差，正確處理跨過 ±π 的情況。
+- 小幅轉動就能看到回饋。
+- 加入平滑、防抖與可調靈敏度。
+- 提供輕鬆、標準、精準三種模式，預設輕鬆。
+- 靜止時不能因追蹤噪音一直亂轉。
+- 換手、姿勢改變或追蹤中斷後，重新建立基準，避免角度跳動。
+- 另一隻手自然入鏡，也能操作。
+- 優先選擇正在做食指旋鈕的手。
+- 使用者操作時，展示用自動旋轉不能互相干擾。
+- 放下手後平順減速。
+- 顯示提示：「食指豎起，輕轉手腕」。
+
+保留滑鼠拖曳旋轉。
+請對角度處理、防抖與追蹤中斷加入必要測試，
+並提供我真人調整手感的方法。</pre>
+      <button class="more">展開全文</button>
+    </div>
+  </section>
+
+  <section id="s6" class="stage" style="--c:#D93025">
+    <p class="label">第 6 段</p>
+    <h2>捏合掛飾、張掌風雪、握拳切燈</h2>
+    <p class="goal">讓手勢接上前面按鈕已經做好的功能</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">捏合：拿起裝飾，放開吸附到樹枝</li><li style="--d:#EA4335">張掌：手越高雪越大，左右揮改風向</li><li style="--d:#FBBC04">握拳：短暫握拳切燈，只觸發一次</li><li style="--d:#34A853">門檻用手掌大小的比例，不用固定像素</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-6-0"><span>一次動作只觸發一次</span></label></li><li><label><input type="checkbox" data-k="gt-6-1"><span>掛飾時不會突然旋轉或切燈</span></label></li><li><label><input type="checkbox" data-k="gt-6-2"><span>握拳不會被當成捏合</span></label></li></ul></div>
+    </div>
+    <p class="tip">優先順序：掛飾中 ＞ 食指旋鈕 ＞ 握拳／張掌。前面的動作進行中，後面的手勢先不觸發。</p>
+    <div class="prompt">
+      <div class="bar"><span>第 6 段 Prompt</span><button class="copy" data-for="p6">複製 Prompt</button></div>
+      <pre id="p6">請延續目前網站，加入三個手勢，保留食指旋鈕。
+
+1. 捏合掛飾
+- 拇指與食指捏合，拿起目前選取的裝飾。
+- 裝飾跟著指尖移動。
+- 放開時自動吸附到附近有效樹枝。
+- 不必先把手伸到裝飾盤。
+- 不需要精準對準小範圍。
+- 一次捏合放開只掛一個。
+- 握拳不能誤判成捏合。
+
+2. 張掌風雪
+- 張開手掌，手越高雪量越大。
+- 左右揮動影響風向。
+- 平滑處理位置與速度，避免突然強風。
+- 手離開後，平順回到原本設定。
+
+3. 握拳切燈
+- 短暫握拳切換燈光。
+- 放開後保持狀態，不必一直握住。
+- 持續握拳只觸發一次。
+- 使用冷卻與重新張手條件，避免重複開關。
+- 剛入鏡時的初始握拳不要直接觸發。
+
+處理手勢衝突：
+- 掛飾期間暫停旋轉與切燈。
+- 食指旋鈕期間不要觸發其他操作。
+- 使用相對手掌大小的門檻，不依賴固定像素。
+- 顯示目前辨識到的操作，避免提示每幀閃動。
+- 保留所有按鈕替代操作。
+
+請檢查握拳與捏合是否會互相誤判，
+並把玩法更新到「怎麼玩」。</pre>
+      <button class="more">展開全文</button>
+    </div>
+  </section>
+
+  <section id="s7" class="stage" style="--c:#E37400">
+    <p class="label">第 7 段</p>
+    <h2>聖誕驚喜盲盒</h2>
+    <p class="goal">替作品加入自己的個性</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">點三下拆禮物：搖動 → 拆包裝 → 揭曉</li><li style="--d:#EA4335">禮物卡可收藏、可下載</li><li style="--d:#FBBC04">集滿前優先抽沒拿過的</li><li style="--d:#34A853">七款禮物，內容可以自己改</li><li style="--d:#4285F4">音效預設關閉，用 Web Audio 做</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-7-0"><span>三下能開</span></label></li><li><label><input type="checkbox" data-k="gt-7-1"><span>收藏能保存</span></label></li><li><label><input type="checkbox" data-k="gt-7-2"><span>卡片可下載</span></label></li><li><label><input type="checkbox" data-k="gt-7-3"><span>音效可關閉</span></label></li></ul></div>
+    </div>
+    <p class="tip">想換禮物：貼進 AI 對話框後，先把禮物名稱和祝福改成你的再送出；做完再改也行，跟 AI 說「把第 5 款換成＿＿，祝福寫＿＿」。</p>
+    <div class="prompt">
+      <div class="bar"><span>第 7 段 Prompt</span><button class="copy" data-for="p7">複製 Prompt</button></div>
+      <pre id="p7">請在目前網站加入「聖誕驚喜盲盒」。
+
+玩法：
+- 點三下按鈕就能拆開禮物。
+- 有短暫搖動、拆包裝與揭曉動畫。
+- 不要讓使用者等待太久。
+- 揭曉一張可收藏、可下載的禮物卡。
+- 提供「再開一份」與「我的收藏」。
+- 使用 localStorage 保存收藏。
+- 集滿前優先抽到未收集的款式。
+
+七款禮物與祝福：
+1. 永不衝突的 Git 分支
+   祝你每一次 merge，都剛剛好。
+2. 自動消失的 Bug
+   今天的錯誤，明天自己請假。
+3. 一次就過的部署鈴鐺
+   願每次發布，都亮起綠燈。
+4. 靈感補充糖果
+   卡住的時候，先補一點甜。
+5. 自動拒絕加班襪
+   所有「方便嗎」，都變成「明年再說」。
+6. 無限續杯熱可可
+   給每一個還在努力的深夜。
+7. 聖誕幸運星
+   願你的下一個點子，比想像中更閃亮。
+
+禮物卡延續 GDG 四色與聖誕風格。
+
+另外加入預設關閉的音效開關，
+使用 Web Audio 製作掛飾、點燈與開禮物的輕巧音效。
+使用者互動後才啟動音效，不使用麥克風。
+
+請確認收藏可以保存、集滿前不重複，
+也不要破壞前面完成的手勢功能。</pre>
+      <button class="more">展開全文</button>
+    </div>
+  </section>
+
+  <section id="s8" class="stage" style="--c:#188038">
+    <p class="label">第 8 段</p>
+    <h2>部署到 GitHub Pages</h2>
+    <p class="goal">把作品變成別人點得開的網址</p>
+    <div class="cols">
+      <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">先填好自己的 GitHub 帳號與儲存庫名稱</li><li style="--d:#EA4335">用獨立公開儲存庫，不動其他私人專案</li><li style="--d:#FBBC04">發布來源：main 分支的 /docs</li><li style="--d:#34A853">部署前檢查：相對路徑、.nojekyll、沒有金鑰</li></ul></div>
+      <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-8-0"><span>無痕視窗打得開</span></label></li><li><label><input type="checkbox" data-k="gt-8-1"><span>手機也能玩</span></label></li><li><label><input type="checkbox" data-k="gt-8-2"><span>鏡頭在 HTTPS 能要求權限</span></label></li></ul></div>
+    </div>
+    <p class="tip">AI 沒辦法替你操作 GitHub 時，照下面「手動 6 步」做。</p>
+      <div class="fill">
+        <label>你的 GitHub 帳號<input id="gh-user" placeholder="例如 octocat" autocomplete="off" spellcheck="false"></label>
+        <label>儲存庫名稱<input id="gh-repo" value="gesture-tree" autocomplete="off" spellcheck="false"></label>
+        <p class="note">填好後，下面的 Prompt 會自動代入，直接複製就好。</p>
+      </div>
+    <div class="prompt">
+      <div class="bar"><span>第 8 段 Prompt</span><button class="copy" data-for="p8">複製 Prompt</button></div>
+      <pre id="p8">請幫我把目前的 Gesture Tree 整理並部署到 GitHub Pages。
+
+我的 GitHub 帳號：
+【填入你的 GitHub 帳號】
+
+獨立公開儲存庫名稱：
+【例如 gesture-tree】
+
+發布來源：
+main 分支的 /docs
+
+請先完成部署前檢查：
+- docs/index.html 存在。
+- docs/.nojekyll 存在。
+- CSS、JavaScript、圖片與模組使用正確相對路徑。
+- 網站在 /儲存庫名稱/ 子路徑也能正常載入。
+- 沒有阻止執行的 JavaScript 錯誤。
+- 手機版可以操作。
+- 沒有上傳 .env、金鑰、私人照片與無關檔案。
+- 第三方授權檔有保留。
+- README 包含啟動方式、玩法與攝影機權限說明。
+
+隱私要求：
+- 只發布這個網站專案。
+- 不要把其他私人儲存庫改成公開。
+- 如果目前位於私人工作區內，
+  請抽出必要檔案建立獨立儲存庫，
+  不帶入原工作區的 Git 歷史。
+
+我授權將這個網站專案發布到上面指定的獨立公開儲存庫。
+如果你的環境具備 GitHub 登入與操作權限，
+請完成推送並設定 Pages。
+
+如果你無法替我操作 GitHub，
+請先把專案整理完成，再提供我實際需要操作的步驟：
+1. 建立獨立公開儲存庫。
+2. 上傳專案，保留 docs 資料夾結構。
+3. 到 Settings → Pages。
+4. Source 選 Deploy from a branch。
+5. Branch 選 main，資料夾選 /docs，按 Save。
+6. 等待部署完成，再開啟產生的網站網址。
+
+發布後請確認：
+- 公開網址可以開啟。
+- 3D 聖誕樹、CSS 與 JavaScript 正常載入。
+- 沒有因子路徑造成資源 404。
+- 攝影機能在 HTTPS 網址要求權限。
+
+最後提供網站網址、儲存庫網址，
+並清楚區分已完成的驗證與仍需我真人測試的部分。</pre>
+      <button class="more">展開全文</button>
+    </div>
+      <ol class="manual">
+        <li><b>建立公開儲存庫</b>例如 gesture-tree</li><li><b>上傳專案</b>保留 docs/ 資料夾</li><li><b>Settings → Pages</b></li>
+        <li><b>Source</b>Deploy from a branch</li><li><b>Branch</b>main ／ /docs → Save</li><li><b>等一兩分鐘</b>重新整理，出現網址</li>
+      </ol>
+      <p class="url-sample">https://<span class="u">你的帳號</span>.github.io/<span class="r">gesture-tree</span>/</p>
+  </section>
+  <footer>
+    <h2>作品評選</h2>
+    <div class="prize">
+      <div><b>現場評選</b><span>今天晚上，第一名可以把 Google 限定周邊帶回家</span></div>
+      <div><b>線上投票</b><span>課程結束後為期一週，票數前兩名也有周邊</span></div>
+    </div>
+    <p class="links">GDG on Campus STUST · IG <a href="https://www.instagram.com/gdg.on.campus_stust/">@gdg.on.campus_stust</a> · <a href="https://gdg.community.dev/e/m9cgvz/">活動頁面</a></p>
+  </footer>
+</main>
+<script>
+(() => {
+  const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+  // 第 8 段：帳號與儲存庫名稱代入
+  const p8 = $("#p8"), raw8 = p8 ? p8.textContent : "";
+  const u = $("#gh-user"), r = $("#gh-repo");
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function fill8() {
+    if (!p8) return;
+    const user = (u.value || "").trim(), repo = (r.value || "").trim();
+    let t = esc(raw8);
+    if (user) t = t.replace("【填入你的 GitHub 帳號】", "<mark>" + esc(user) + "</mark>");
+    if (repo) t = t.replace("【例如 gesture-tree】", "<mark>" + esc(repo) + "</mark>");
+    p8.innerHTML = t;
+    const su = $(".url-sample .u"), sr = $(".url-sample .r");
+    if (su) { su.textContent = user || "你的帳號"; sr.textContent = repo || "gesture-tree"; }
+    try { localStorage.setItem("gt-user", user); localStorage.setItem("gt-repo", repo); } catch (e) {}
+  }
+  if (u) { try { u.value = localStorage.getItem("gt-user") || ""; r.value = localStorage.getItem("gt-repo") || "gesture-tree"; } catch (e) {} u.oninput = r.oninput = fill8; fill8(); }
+  // 複製
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove(); return ok; }
+  }
+  $$(".copy").forEach((b) => b.addEventListener("click", async () => {
+    const ok = await copy($("#" + b.dataset.for).textContent);
+    const old = b.dataset.label || (b.dataset.label = b.textContent);
+    b.textContent = ok ? "已複製 ✓" : "請手動選取複製"; b.classList.toggle("done", ok);
+    setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1800);
+  }));
+  // 展開
+  $$(".more").forEach((b) => b.addEventListener("click", () => { const p = b.closest(".prompt"); p.classList.toggle("open"); b.textContent = p.classList.contains("open") ? "收起" : "展開全文"; }));
+  // 完成檢查記在本機
+  $$("ul.chk input").forEach((c) => { try { c.checked = localStorage.getItem(c.dataset.k) === "1"; } catch (e) {}
+    c.addEventListener("change", () => { try { localStorage.setItem(c.dataset.k, c.checked ? "1" : "0"); } catch (e) {} }); });
+  // 目前段落標示＋從 QR 進來時閃一下
+  const links = $$("nav a"), secs = $$(".stage");
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+  secs.forEach((s) => io.observe(s));
+  const h = location.hash && document.getElementById(location.hash.slice(1));
+  if (h) setTimeout(() => h.classList.add("flash"), 300);
+})();
+</script>
+</body>
+</html>
