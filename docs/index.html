@@ -89,6 +89,7 @@ footer a{color:var(--blue)}
 @keyframes flash{0%{background:rgba(66,133,244,.12)}100%{background:transparent}}
 @media (max-width:640px){ol.manual{grid-template-columns:1fr 1fr!important}h1{font-size:34px}h1 small{font-size:22px}.cols{grid-template-columns:1fr;gap:16px}ol.manual{grid-template-columns:1fr 1fr}footer .prize{grid-template-columns:1fr}.lights{height:40px;background-size:auto 40px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flash{animation:none}}
+.agy-cta{margin:10px 0 0;font-size:16px}.agy-cta a,.tip a{color:var(--blue);font-weight:700;text-decoration:none}
 .before{margin:12px 0 0;font-size:15px;color:var(--body)}
 .before b{color:#D93025;margin-right:8px}
 .before a,.path a,.manual-h a,.back a{color:var(--blue);font-weight:700;text-decoration:none}
@@ -120,10 +121,11 @@ nav a.ext{margin-left:auto;color:var(--blue);font-weight:700}
     <p class="before"><b>上課前</b>還沒有 GitHub 帳號的話，先到 github.com 註冊並完成 Email 驗證，第 8 段會用到。<a href="github.html">GitHub 從 0 開始 →</a></p>
   </header>
 </div>
-<nav><div class="wrap"><a href="#s1" style="--c:#1A73E8"><b>1</b>建立基本聖誕樹</a><a href="#s2" style="--c:#D93025"><b>2</b>燈光、風雪與配色</a><a href="#s3" style="--c:#E37400"><b>3</b>裝飾聖誕樹與保存卡片</a><a href="#s4" style="--c:#188038"><b>4</b>接上攝影機與手部辨識</a><a href="#s5" style="--c:#1A73E8"><b>5</b>食指旋鈕</a><a href="#s6" style="--c:#D93025"><b>6</b>捏合掛飾、張掌風雪、握拳切燈</a><a href="#s7" style="--c:#E37400"><b>7</b>聖誕驚喜盲盒</a><a href="#s8" style="--c:#188038"><b>8</b>部署到 GitHub Pages</a><a href="github.html" class="ext">GitHub 從 0 開始</a></div></nav>
+<nav><div class="wrap"><a href="#s1" style="--c:#1A73E8"><b>1</b>建立基本聖誕樹</a><a href="#s2" style="--c:#D93025"><b>2</b>燈光、風雪與配色</a><a href="#s3" style="--c:#E37400"><b>3</b>裝飾聖誕樹與保存卡片</a><a href="#s4" style="--c:#188038"><b>4</b>接上攝影機與手部辨識</a><a href="#s5" style="--c:#1A73E8"><b>5</b>食指旋鈕</a><a href="#s6" style="--c:#D93025"><b>6</b>捏合掛飾、張掌風雪、握拳切燈</a><a href="#s7" style="--c:#E37400"><b>7</b>聖誕驚喜盲盒</a><a href="#s8" style="--c:#188038"><b>8</b>部署到 GitHub Pages</a><a href="agy.html" class="ext">安裝 AGY</a><a href="github.html" style="color:var(--blue);font-weight:700">GitHub 從 0 開始</a></div></nav>
 <main class="wrap">
   <section class="rules">
     <h2>開始前先看</h2>
+    <p class="agy-cta">今天用 <b>Google Antigravity（AGY）</b>。還沒裝的先看 <a href="agy.html">安裝 Antigravity＋第一次下 Prompt →</a></p>
     <ol>
       <li style="--c:#1A73E8"><b>8 段依序貼在同一個 AI 對話</b><span>AI 才記得前面做過什麼</span></li>
       <li style="--c:#D93025"><b>每段先操作，對照「完成檢查」</b><span>全部打勾才貼下一段（勾選會留在這個瀏覽器）</span></li>
@@ -148,7 +150,7 @@ Console 錯誤訊息：
       <div><h3>Prompt 在講什麼</h3><ul class="pts"><li style="--d:#4285F4">Three.js 粒子組成立體聖誕樹</li><li style="--d:#EA4335">星星、螺旋燈串、樹下禮物</li><li style="--d:#FBBC04">滑鼠或觸控拖曳旋轉</li><li style="--d:#34A853">檔案放 docs/，一律相對路徑</li><li style="--d:#4285F4">先不接鏡頭、不發布</li></ul></div>
       <div><h3 class="ok">完成檢查</h3><ul class="chk"><li><label><input type="checkbox" data-k="gt-1-0"><span>看得到立體樹</span></label></li><li><label><input type="checkbox" data-k="gt-1-1"><span>拖曳能旋轉</span></label></li><li><label><input type="checkbox" data-k="gt-1-2"><span>縮小視窗也能操作</span></label></li></ul></div>
     </div>
-    <p class="tip">貼完後請 AI 告訴你怎麼啟動。通常是在專案資料夾開本機伺服器，再用瀏覽器打開 <code>http://localhost:…</code>。</p>
+    <p class="tip">第一次用 AGY？先看 <a href="agy.html#first">第一次下 Prompt</a>。做完請 AI 啟動本機伺服器，把 <code>http://localhost:…</code> 網址貼到 Chrome 打開。</p>
     <div class="prompt">
       <div class="bar"><span>第 1 段 Prompt</span><button class="copy" data-for="p1">複製 Prompt</button></div>
       <pre id="p1">你是我的 Vibe Coding 開發夥伴。請陪我分階段製作：
