@@ -196,6 +196,7 @@ table.faq td:first-child{font-weight:700;color:var(--navy);width:34%}
     <h1>安裝 Antigravity<small>今天的 AI 開發工具（AGY），裝好就能貼第 1 段 Prompt</small></h1>
     <p class="back"><a href="./">← 回到 8 段 Prompt</a></p>
     <p class="ver">依官方文件 Antigravity 2.43 整理（2026/12/23）。按鈕名稱可能隨版本改變，以實際畫面為準。</p>
+    <p class="before" style="color:var(--body)"><b style="color:var(--blue)">兩種裝法</b><a href="#install">桌面 App</a>（推薦第一次用）或 <a href="#cli">終端機版 agy</a>，選一種就好</p>
   </header>
 </div>
 <main class="wrap">
@@ -211,7 +212,7 @@ table.faq td:first-child{font-weight:700;color:var(--navy);width:34%}
   </section>
 
   <section class="sec">
-    <h2>1　下載安裝</h2>
+    <h2 id="install">1　下載安裝（桌面 App）</h2>
     <ol class="flow" style="--c:#4285F4">
       <li><b>打開 antigravity.google/download</b><span>選 <b>Antigravity</b>（桌面 App），不是 IDE 或 CLI</span></li>
       <li><b>選對版本</b><span>Mac：左上角  →「關於這台 Mac」，晶片寫 Apple M 開頭選 <b>Apple Silicon</b>，寫 Intel 選 <b>Intel</b><br>Windows：大部分筆電選 <b>x64</b>；Snapdragon 筆電才選 ARM64</span></li>
@@ -220,8 +221,24 @@ table.faq td:first-child{font-weight:700;color:var(--navy);width:34%}
     </ol>
   </section>
 
+  <section class="sec" id="cli">
+    <h2>或者：用終端機安裝（agy）</h2>
+    <p>習慣打指令的可以裝終端機版，裝好在專案資料夾打 <code>agy</code> 就能開始。兩種選一種就好。</p>
+    <div class="cmd"><b style="width:92px;flex:none;color:var(--navy)">Mac</b><pre id="c-mac">curl -fsSL https://antigravity.google/cli/install.sh | bash</pre><button class="copy" data-for="c-mac">複製</button></div>
+    <p class="soft" style="margin:0 0 10px">打開「終端機」App 貼上，按 Enter</p>
+    <div class="cmd"><b style="width:92px;flex:none;color:var(--navy)">Windows</b><pre id="c-win">irm https://antigravity.google/cli/install.ps1 | iex</pre><button class="copy" data-for="c-win">複製</button></div>
+    <p class="soft" style="margin:0 0 10px">開始選單搜尋「PowerShell」打開，貼上按 Enter</p>
+    <ol class="flow" style="--c:#1A73E8">
+      <li><b>確認裝好</b><span>把終端機<b>關掉重開</b>，輸入 <code>agy --version</code>，出現版本號就成功</span></li>
+      <li><b>進到專案資料夾</b><span>Mac：<code>cd ~/Desktop/gesture-tree</code><br>Windows：<code>cd $HOME\Desktop\gesture-tree</code>（桌面在 OneDrive 的話：<code>cd $HOME\OneDrive\Desktop\gesture-tree</code>）</span></li>
+      <li><b>輸入 agy 開始</b><span>第一次會問配色、顯示方式，還有要不要信任這個資料夾（選信任）；登入選 <b>Continue with Google</b>，瀏覽器會自動打開</span></li>
+      <li><b>貼 Prompt，按 Enter 送出</b><span>它要建檔案或執行指令時會問你，看過按 <b>Y</b>。<span class="kbd">Esc</span> 可以中斷</span></li>
+      <li><b>離開與接續</b><span><span class="kbd">Ctrl D</span> 離開；下次在同一個資料夾輸入 <code>agy -c</code>，就能接回<b>同一個對話</b>繼續貼下一段</span></li>
+    </ol>
+  </section>
+
   <section class="sec">
-    <h2>2　登入與第一次設定</h2>
+    <h2>2　登入與第一次設定（桌面 App）</h2>
     <ol class="flow" style="--c:#EA4335">
       <li><b>Continue with Google</b><span>瀏覽器會打開 Google 登入頁，選你的<b>個人 Gmail</b>；登入完按 <b>Open Antigravity</b> 回到 App</span></li>
       <li><b>What best describes your work?</b><span>選 <b>Software Engineering</b>（按 Skip 也一樣）</span></li>
@@ -232,7 +249,7 @@ table.faq td:first-child{font-weight:700;color:var(--navy);width:34%}
   </section>
 
   <section class="sec">
-    <h2>3　打開專案資料夾</h2>
+    <h2>3　打開專案資料夾（桌面 App）</h2>
     <ol class="flow" style="--c:#E37400">
       <li><b>左邊 Projects 旁的「資料夾＋」圖示</b><span>New Project</span></li>
       <li><b>Add Folder → 選桌面的 gesture-tree</b><span>按 Next → Create；問 Local 還是 worktree 時選 <b>Local</b></span></li>
@@ -269,10 +286,19 @@ table.faq td:first-child{font-weight:700;color:var(--navy);width:34%}
       <tr><td>Mac 說無法打開</td><td>系統設定 → 隱私權與安全性 → 下方「仍要打開」</td></tr>
       <tr><td>AI 一直問要不要允許</td><td>正常。看一下內容，是在 gesture-tree 裡做事就按 Allow</td></tr>
       <tr><td>檔案不知道建到哪裡</td><td>確認打開的專案是 gesture-tree；問 AI「檔案放在哪個資料夾？」</td></tr>
+      <tr><td>終端機說找不到 agy</td><td>先把終端機關掉重開；還是不行就改用桌面 App</td></tr>
+      <tr><td>貼上 Prompt 後被拆成好幾則（終端機版）</td><td>空白輸入框按 <span class="kbd">Ctrl G</span> 開編輯器，在裡面貼上存檔再送出</td></tr>
       <tr><td>電腦沒有 Python／Node，伺服器開不起來</td><td>跟 AI 說「我電腦沒有 Python，請用其他方式開本機伺服器」，讓它幫你處理</td></tr>
     </tbody></table>
   </section>
   <footer><p class="links"><a href="./">← 回到 8 段 Prompt</a> · <a href="github.html">GitHub 從 0 開始</a> · GDG on Campus STUST</p></footer>
 </main>
+<script>
+document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+  const t = document.getElementById(b.dataset.for).textContent; let ok = true;
+  try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; }
+  const old = b.textContent; b.textContent = ok ? "已複製 ✓" : "請手動複製"; b.classList.toggle("done", ok); setTimeout(() => { b.textContent = old; b.classList.remove("done"); }, 1600);
+}));
+</script>
 </body>
 </html>
